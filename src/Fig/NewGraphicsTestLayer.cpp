@@ -27,8 +27,8 @@ void NewGraphicsTestLayer::onUpdate(float dt){
 }
 
 void NewGraphicsTestLayer::onRender(){
-   Core::RendererSortedRegistryView view (m_registry);
-   m_renderer.renderEntities(&view, m_camera);
+   Core::Renderer::RendererView view {m_registry};
+   m_renderer.renderEntities(view, m_camera);
 
    renderUI();
 }

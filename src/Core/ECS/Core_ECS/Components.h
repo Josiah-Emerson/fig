@@ -2,9 +2,35 @@
 #include "Core_AssetManager/AssetManager.h"
 #include "Core_Utils/Concepts.h"
 #include "Core_Utils/Linear/Vector.h"
+#include "Core_Utils/Log.h"
 #include "Core_Utils/Types.h"
 
 namespace Core{
+   // TODO/NOTE: THIS IS JUST HERE FOR A TEMPORARY PLACEHOLDER WHILE I DONT WANT TO 
+   // IMPLEMENT A COMPARE THING
+   struct tempComperand{
+      bool operator==(const tempComperand& other) const{
+         static bool w = true;
+         if(w){
+            FIG_LOG_MEDIUM_WARNING("Use of temp function");
+            w = false;
+         }
+
+         return true;
+      }
+   };
+
+   struct tempCompare{
+      bool operator()(const tempComperand& lhs, const tempComperand& rhs) const{
+         static bool w = true;
+         if(w){
+            FIG_LOG_MEDIUM_WARNING("Use of temp function");
+            w = false;
+         }
+
+         return lhs == rhs;
+      }
+   };
    template<typename T, typename Tag>
    requires(Concepts::is_triv_copy_and_std_lay_v<T>)
    struct Component{

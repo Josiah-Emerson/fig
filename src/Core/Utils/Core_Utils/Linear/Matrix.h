@@ -80,7 +80,7 @@ namespace Core{
                return (*this) * static_cast<Matrix<U, M, 1>>(vec); 
             }
 
-            // Transpose
+            // Returns a transposed version of this matrix
             Matrix<T, N, M> transpose() const;
 
 

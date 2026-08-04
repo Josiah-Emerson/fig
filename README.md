@@ -1,5 +1,9 @@
 TODO: Look at all of the TODOs here and see if they still are needed even after changes lol 
 
+TODO/NOTE: Currently we aren't sorting on anything for Registry, however, 
+whenever we decide to do that, I think we can write a good interface for it. 
+See the ECS todo about std::tie
+
 TODO: Move imgui folder (and any other externals into externals folder)
 TODO: Move Catch2 into externals folder. Also figure out submodules. Why 
 do we have Catch2 and json as submodules, but imgui is not? Does it 
