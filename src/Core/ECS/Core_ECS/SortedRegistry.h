@@ -111,6 +111,12 @@ namespace Core{
          const SortedComponentPool<T, Compare, U>& getPool() const;
 
          template<typename T> requires(Concepts::is_in_pack<T, Components...>)
+         T& getComponent(EntityID id);
+
+         template<typename T> requires(Concepts::is_in_pack<T, Components...>)
+         const T& getComponent(EntityID id) const;
+
+         template<typename T> requires(Concepts::is_in_pack<T, Components...>)
          T* getContiguousComponentData();
 
          template<typename T> requires(Concepts::is_in_pack<T, Components...>)
@@ -301,6 +307,26 @@ namespace Core{
    template<typename T> requires(Concepts::is_in_pack<T, Components...>)
    const SortedComponentPool<T, Compare, U>& SortedRegistry<U, Compare, ComponentPack<Components...>>::getPool() const{
       return std::get<SortedComponentPool<T, Compare, U>>(m_pools);
+   }
+
+   CLASS_TEMPLATE
+   template<typename T> requires(Concepts::is_in_pack<T, Components...>)
+   T& SortedRegistry<U, Compare, ComponentPack<Components...>>::getComponent(EntityID id){
+      SortedComponentPool<T, Compare, U>& pool = getPool<T>();
+
+      // TODO: Update this assert to do a runtime check if not in debug build? Maybe idk
+      FIG_ASSERT(pool.contains(id), "Requested ID does not have an associated component of this type");
+      return pool.id(id);
+   }
+
+   CLASS_TEMPLATE
+   template<typename T> requires(Concepts::is_in_pack<T, Components...>)
+   const T& SortedRegistry<U, Compare, ComponentPack<Components...>>::getComponent(EntityID id) const{
+      const SortedComponentPool<T, Compare, U>& pool = getPool<T>();
+
+      // TODO: Update this assert to do a runtime check if not in debug build? Maybe idk
+      FIG_ASSERT(pool.contains(id), "Requested ID does not have an associated component of this type");
+      return pool.id(id);
    }
 
    CLASS_TEMPLATE 

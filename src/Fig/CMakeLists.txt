@@ -8,9 +8,9 @@ add_executable(${project})
 
 # TARGET SOURCES
 target_sources(${project} PRIVATE
-   NewGraphicsTestLayer.cpp
-   OverlayLayer.cpp
    main.cpp
+   OverlayLayer.cpp
+   PhysicsLayer.cpp
 )
 
 # LINK MODULES FROM CORE

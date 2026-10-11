@@ -4,6 +4,13 @@ TODO/NOTE: Currently we aren't sorting on anything for Registry, however,
 whenever we decide to do that, I think we can write a good interface for it. 
 See the ECS todo about std::tie
 
+TODO: Figure out an architecture fix to imgui: 
+    A) It is currently hardcoded into the Window layer 
+    B) Try to run with a setup that does not create a GUI. 
+    Will crash because the gui initialized imgui, however the layer 
+    on each loop will ask imgui for events despite it not being initialized.
+    C) Try to initialize two guis, this will also crash
+
 TODO: Move imgui folder (and any other externals into externals folder)
 TODO: Move Catch2 into externals folder. Also figure out submodules. Why 
 do we have Catch2 and json as submodules, but imgui is not? Does it 
@@ -13,9 +20,6 @@ the submodule?
 
 
 NEXT STEP: Create a physics systems 
-   - Step 1: We probably need to refactor the way we do views of a registry, so move that from Renderer and into its own thing, 
-   then, work on defining iterators for that view (and perhaps our registry as well) so that we can iterate through it in a way 
-   that makes sense
    - This tracks all the particles in its system, and is responsible for things like force repulsion. This system is responsible 
    for calculating the various forces each element may feel, as well as how this is done. For example: In a system of particles it can 
    partition the system into a grid and only check a certain amount of surrounding cells for inter-particle repulsion forces so as to 
@@ -27,10 +31,6 @@ NEXT STEP: Create a physics systems
    ANSWER: body types: Static (the floor) which does not get updated due to forces, Dynamic (the particles) move and react to forces, 
    Kinematic (later): objects controlled by a specific function, script, or other method which means they do move, but not according to 
    the usual forces
-   - Question: What do we want this API to look like? Add entity IDs in and their body type? 
-   - Question: For the registry/component pools, how can we ensure that the registry has the correct component (i.e. position/velo)? How 
-   do we ensure that if an entity has that component, it does not get removed accidentally? If an entity in the system doesn't have an entry 
-   what should we do? (Partial answer: I think we, for now, log when this happens)
 
 NEXT NEXT STEP: Implement Solvers
    - Decide how to partition solvers. Questions to ask:

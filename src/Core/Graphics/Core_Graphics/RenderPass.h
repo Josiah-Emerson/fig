@@ -13,6 +13,13 @@ namespace Core{
       NO_STORE, // Discard values when done 
    };
 
+   // how to interpret/draw each vertex
+   enum class DrawPrimitive{
+      TRIANGLE,
+      LINE,
+      POINT,
+   };
+
    // TODO: Implement choosing which buffer in the future via swapchain?
    // For now just use the one that makes sense
    struct RenderPassDesc {
@@ -25,6 +32,8 @@ namespace Core{
       LoadOp depthLoadOp            = LoadOp::CLEAR;
       float depthClearValue         = 1.f;
       StoreOp depthStoreOp          = StoreOp::STORE;
+
+      DrawPrimitive drawPrim        = DrawPrimitive::TRIANGLE;
 
       // TODO: Other buffers? Stencil?
    };

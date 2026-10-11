@@ -48,19 +48,20 @@ namespace Core{
       bool operator==(const Component<T, Tag>& other) const { return this->val == other.val;};
    };
 
-   struct PositionTag {};
-   struct DirectionTag {};
-   struct ScaleTag {};
+   struct Transform{
+      Linear::fvec3 position      {0, 0, 0}; // Position in world coordinates
+      Linear::fvec3 rotation_ccw  {0, 0, 0}; // CCW rotation around the world x, y and z axes
+      Linear::fvec3 scale         {1, 1, 1}; // Scale of each of the axes
+   };
+   struct TransformTag {};
    struct ColorTag {};
    struct MeshTag {};
    struct MaterialTag {};
 
-   using PositionComponent = Component<Linear::fvec3, PositionTag>;
-   using DirectionComponent = Component<Linear::fvec3, DirectionTag>;
-   using ScaleComponent = Component<Linear::fvec3, ScaleTag>;
-   using Color3Component = Component<Color3, ColorTag>;
-   using MeshComponent = Component<MeshHandle, MeshTag>;
-   using MaterialComponent = Component<MaterialHandle, MaterialTag>;
+   using TransformComponent   = Component<Transform, TransformTag>;
+   using Color3Component      = Component<Color3, ColorTag>;
+   using MeshComponent        = Component<MeshHandle, MeshTag>;
+   using MaterialComponent    = Component<MaterialHandle, MaterialTag>;
 
    template<typename... Components> 
    requires(Concepts::is_instance_of_template_v<Components, Component> && ...)

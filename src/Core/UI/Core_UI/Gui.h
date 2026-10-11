@@ -67,6 +67,7 @@ namespace Core{
                // TODO: Min/Max checking? Or let ImGui do that
                // id should only be used if you are in a loop with labels that are the same, in which case, 
                // you can pass a positive integer which is unique to this element to differentiate it
+               // returns true if any var in vars is updated
                template<typename T>
                bool slider(
                      const char* label,

@@ -5,9 +5,10 @@
 
 namespace Core{
    struct GLRenderPass{
-      bool active = false;
-      bool m_storeColor = true;
-      bool m_storeDepth = true;
+      bool active          = false;
+      bool m_storeColor    = true;
+      bool m_storeDepth    = true;
+      GLenum m_primitive   = GL_TRIANGLES;
    };
 
    class GLCommandList : public CommandList{

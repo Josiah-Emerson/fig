@@ -9,7 +9,7 @@
 namespace Core{
    class Renderer{
       public:
-         using RendererView = RegistryView<PositionComponent, MeshComponent, MaterialComponent>;
+         using RendererView = RegistryView<TransformComponent, MeshComponent, MaterialComponent>;
 
          Renderer(RenderDevice* device, AssetManager& assetManager);
 

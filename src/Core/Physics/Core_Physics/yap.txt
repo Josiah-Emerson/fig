@@ -1,0 +1,29 @@
+TODO: I think we need to get to a point where we have a Transform component 
+which has the things like xyz positioning, as well as rotation and scale, and we 
+can update these things to stretch the meshes and whatnot? i.e. turn a square mesh into 
+a rectangle. then going from this create a simple bounding box from the mesh
+
+We are going to want 2 different types of systems:
+
+Real time systems which maybe are not quite as precise, but strive to keep a constant frame rate 
+& 
+High precision systems which perhaps do not show any thing visually (they could if I want) but seek 
+to keep things very accurate
+
+Likely both of these systems, but especially the high precision system, would be nice to track 
+the evolution of the system for playback. 
+
+What types of physics do we want to simulate? 
+  - Rigid bodies ?
+  - Gravity ?
+  - Fluids ?
+
+Rigid bodies and gravity are probably the only ones that make sense with our current 
+ECS system 
+
+Would we ever want to have the above to be able to be mixed and matched ?
+
+Example: Some entity T has the following forces acting on it:
+gravity, wind drag, 
+
+Then: sum all forces and figure out its EOM/Acceleration. Check for any collisions and calc those?
