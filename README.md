@@ -107,6 +107,8 @@ DEV DEPENDENCIES:
 - If working on linux: 
    - Need 'libx11-dev' for x11 headers, BUT should just use 'xorg-dev' if doing OpenGL as well as 
    'xorg-dev' provides glx bindings
+        - If on Debian/Ubuntu it is xorg-dev
+        - If on Arch its 
 - For testing, need to clone Catch2 locally (at least until I figure out the submodule)
    - Catch2 is ignored for now in .gitignore
 
