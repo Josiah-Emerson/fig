@@ -1,6 +1,7 @@
 #include "PhysicsLayer.h"
 #include "Application.h"
 #include "Core_UI/Gui.h"
+#include "Physics/Core_Physics/PhysicsWorld.h"
 
 PhysicsLayer::PhysicsLayer(Core::RenderDevice* renderDevice, Core::AssetManager& assetManager)
    : m_registry { 2 }
@@ -25,6 +26,9 @@ PhysicsLayer::PhysicsLayer()
 { }
 
 void PhysicsLayer::onUpdate(float dt) {
+   Core::PhysicsWorld world { };
+   Core::PhysicsWorld::PhysicsWorldView view { m_registry };
+   world.updateEntities(view, dt);
 }
 
 void PhysicsLayer::onRender() {

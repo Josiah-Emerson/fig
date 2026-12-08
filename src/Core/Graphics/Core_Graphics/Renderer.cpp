@@ -1,4 +1,3 @@
-#pragma once
 #include "Renderer.h"
 #include "RenderPass.h"
 #include "Core_Graphics/CommandList.h"

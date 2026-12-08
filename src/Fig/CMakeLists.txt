@@ -20,6 +20,7 @@ target_link_libraries(${project} PRIVATE
    Core::Graphics
    Core::Utils
    Core::UI
+   Core::Physics
 )
 
 # TODO: When include dirs

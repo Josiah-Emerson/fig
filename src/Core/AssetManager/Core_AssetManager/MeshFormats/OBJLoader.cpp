@@ -1,4 +1,3 @@
-#pragma once
 #include "OBJLoader.h"
 #include "Core_Utils/Log.h"
 #include <fstream>

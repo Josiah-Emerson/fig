@@ -50,7 +50,7 @@ namespace Core{
          lastTime = currentTime;
          currentTime = std::chrono::system_clock::now(); // TODO: are we fine with this outside of the loop
                                                          // or do we want to update current within the loop?
-         float dt = (currentTime - lastTime).count();
+         float dt = std::chrono::duration_cast<std::chrono::milliseconds>(currentTime - lastTime).count();
          for(const std::unique_ptr<Layer>& layer: m_layerStack){
             layer->onUpdate(dt);
          }

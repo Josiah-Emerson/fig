@@ -10,7 +10,7 @@ target_sources(${target} PRIVATE
 add_subdirectory(AssetManager)
 add_subdirectory(ECS)
 add_subdirectory(Graphics)
-# add_subdirectory(Physics)
+add_subdirectory(Physics)
 add_subdirectory(UI)
 add_subdirectory(Window)
 add_subdirectory(Utils)

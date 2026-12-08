@@ -1,4 +1,3 @@
-#pragma once
 #include "Core_UI/UniformVariableWidgetRegistry.h"
 #include "Core_UI/UniformVariableWidgets.h"
 #include "Core_Utils/Log.h"

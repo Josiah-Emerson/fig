@@ -1,7 +1,8 @@
-TODO: I think we need to get to a point where we have a Transform component 
-which has the things like xyz positioning, as well as rotation and scale, and we 
-can update these things to stretch the meshes and whatnot? i.e. turn a square mesh into 
-a rectangle. then going from this create a simple bounding box from the mesh
+CURRENT: 
+A physics view of a registry gives the entities with a transform component AND:
+   - RigidBody component, adheres to gravity and forces and stuff and can move
+   OR 
+   - StaticBody component, immovable, no velocity
 
 We are going to want 2 different types of systems:
 
