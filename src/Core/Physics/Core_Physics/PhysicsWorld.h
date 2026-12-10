@@ -6,7 +6,7 @@ namespace Core{
    class PhysicsWorld{
       public:
          // TODO: see yap.txt, but add like RigidBody OR StaticBody
-         using PhysicsWorldView = RegistryView<TransformComponent>;
+         using PhysicsWorldView = RegistryView<RigidBodyComponent, TransformComponent>;
 
          PhysicsWorld();
 

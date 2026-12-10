@@ -1,6 +1,9 @@
-CURRENT: 
 A physics view of a registry gives the entities with a transform component AND:
    - RigidBody component, adheres to gravity and forces and stuff and can move
+RigidBody:
+   - velocity
+   - mass ?
+
    OR 
    - StaticBody component, immovable, no velocity
 

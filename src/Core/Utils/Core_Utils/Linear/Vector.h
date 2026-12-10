@@ -12,6 +12,7 @@
  * Provides useful types and associated functions with vectors. This is meant in the Linear Algebra sense of the word, and not in the std::Vector sense
  * TODO: Look into handling math better (both more optimized and ensuring we don't lose data)
  * TODO: For functions: normalize() with type int should we error out? Unless the vector is a unit vector already it will likely return the vector { 0, 0, 0 }
+ * TODO: Update operator-(), and any others, becasue I think they should take by const ref and they dont
  */
 
 namespace Core{
@@ -79,6 +80,14 @@ namespace Core{
             template<typename U, typename V = std::common_type_t<T, U>>
             requires(Concepts::numeric<U>)
             Vector<V, N> operator-(Vector<U, N> rhs) const;
+
+            template<typename U>
+            requires(std::is_convertible_v<U, T>)
+            Vector<T, N>& operator+=(const Vector<U, N>& rhs);
+
+            template<typename U>
+            requires(std::is_convertible_v<U, T>)
+            Vector<T, N>& operator-=(const Vector<U, N>& rhs);
 
             // accessors
             T& operator[](std::size_t i);
@@ -262,6 +271,27 @@ namespace Core{
          return res;
       }
 
+      template<typename T, std::size_t N> requires(Concepts::numeric<T>)
+      template<typename U>
+      requires(std::is_convertible_v<U, T>)
+      Vector<T, N>& Vector<T, N>::operator+=(const Vector<U, N>& rhs){
+         for(std::size_t i { 0 }; i < N; ++i){
+            (*this)[i] += rhs[i];
+         }
+
+         return *this;
+      }
+
+      template<typename T, std::size_t N> requires(Concepts::numeric<T>)
+      template<typename U>
+      requires(std::is_convertible_v<U, T>)
+      Vector<T, N>& Vector<T, N>::operator-=(const Vector<U, N>& rhs){
+         for(std::size_t i { 0 }; i < N; ++i){
+            (*this)[i] -= rhs[i];
+         }
+
+         return *this;
+      }
 
       template<typename T, std::size_t N>
       requires(Concepts::numeric<T>)

@@ -9,6 +9,13 @@
 #include <type_traits>
 
 // A way to obtain a view into a SortedRegistry
+// NOTE: This can cost a decent amount of memory because it stores a tuple of references to all elements 
+// per entity. Likely saves on time though (not sure if constructing these refs are expensive) compared to 
+// previous approach of just storing entity IDs that match the view conditions and then use a callback to 
+// fetch the value.
+// NOTE: This view is invalidated if the underlying pools of the registry need to reallocate or move any 
+// entity's data
+
 namespace Core{
    template<typename... VT>
    struct RegistryViewReferenceProxy{
@@ -57,6 +64,10 @@ namespace Core{
          requires((Concepts::is_in_pack<VT, RT...> && ...))
          RegistryView(SortedRegistry<U, C, ComponentPack<RT...>>& reg);
 
+         // SortedRegistry does not match the types for this view (empty view returned)
+         template<typename U, typename C, typename... RT>
+         RegistryView(SortedRegistry<U, C, ComponentPack<RT...>>& reg);
+
          iterator       begin()        { return m_entries.begin(); }
          const_iterator begin()  const { return m_entries.begin(); }
 
@@ -66,12 +77,15 @@ namespace Core{
          std::size_t    size()   const { return m_entries.size(); }
 
       private: 
+         // returns the index of the pool with the least amount of entities in the registry
+         // to be used with visitAt
          template<typename U, typename C>
          std::size_t smallestPoolIndex(std::tuple<SortedComponentPool<VT, C, U>&...>& pools);
 
          // because we can't do std::get<idx>() on a run-time idx
          // General for more than enough than is needed here
          // Should only be called with I = 0, unless you know what you want
+         // Calls function f on the pool indexed at idx in the tuple pools
          template<std::size_t I = 0, typename Pools, typename F>
          void visitAt(Pools&& pools, std::size_t idx, F&& f);
 
@@ -102,6 +116,12 @@ namespace Core{
                }
             });
    }
+
+   template<typename... VT>
+   template<typename U, typename C, typename... RT>
+   RegistryView<VT...>::RegistryView(SortedRegistry<U, C, ComponentPack<RT...>>& reg)
+      : m_entries { }
+   { }
 
    template<typename... VT>
    template<typename U, typename C>

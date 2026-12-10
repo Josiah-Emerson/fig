@@ -18,6 +18,7 @@ matter? How do we make sure that if I pull on one machine it automatically
 works and going to build doesn't result in an error because it can't find 
 the submodule?
 
+TODO: Get rid of those narrowing compile warnings
 
 NEXT STEP: Create a physics systems 
    - This tracks all the particles in its system, and is responsible for things like force repulsion. This system is responsible 
@@ -53,6 +54,7 @@ ANSWER:
       types it needs to contain. How to do the stuff with validating GraphicsComperands though? TBD
 
 GRAPHICS TODO(s) LEFT:
+  - ISSUE: Certain angles of the cube has faces that disappear
   - Add a way to translate our uniform blocks to std140. Right now it doesn't matter as 
   we only have one block with a single mat4 but in the future
   - Error handling in general (i.e. parsing/loading of .obj or .fmat files, buffer creation, etc...)

@@ -1,5 +1,6 @@
 #include "PhysicsLayer.h"
 #include "Application.h"
+#include "Core_ECS/Components.h"
 #include "Core_UI/Gui.h"
 #include "Physics/Core_Physics/PhysicsWorld.h"
 
@@ -18,7 +19,8 @@ PhysicsLayer::PhysicsLayer(Core::RenderDevice* renderDevice, Core::AssetManager&
    m_currEntity = m_registry.registerNewEntity(Core::tempComperand(),
          Core::TransformComponent {},
          Core::MeshComponent {h_mesh},
-         Core::MaterialComponent {h_mat});
+         Core::MaterialComponent {h_mat},
+         Core::RigidBodyComponent {} );
 }
 
 PhysicsLayer::PhysicsLayer()
@@ -52,11 +54,11 @@ void PhysicsLayer::renderUI(){
       // TODO: What about the material? That is decently confusing and could 
       // benefit from that
 
-      if(auto transformGroup = window.group("Transform Settings")){
+      if(auto transformGroup = window.group("Transform Settings", true)){
          Core::TransformComponent transform = m_registry.getComponent<Core::TransformComponent>(m_currEntity);
          bool changed = false;
 
-         if(auto positionGroup = transformGroup.group("Position")){
+         if(auto positionGroup = transformGroup.group("Position", true)){
             if(positionGroup.slider({"x", "y", "z"}, transform.val.position))
                changed = true;
          }
@@ -97,6 +99,14 @@ void PhysicsLayer::renderUI(){
                mat.setVariable(uniform.name, var);
             }
          }
+      }
+
+      if(window.button("Reset")){
+         Core::TransformComponent& transform = m_registry.getComponent<Core::TransformComponent>(m_currEntity);
+         Core::RigidBodyComponent& rigidBody = m_registry.getComponent<Core::RigidBodyComponent>(m_currEntity);
+
+         transform.val.position = { 0, 0, 0 };
+         rigidBody.val = { 0, 0, 0 };
       }
    }
 

@@ -4,9 +4,13 @@ namespace Core{
    PhysicsWorld::PhysicsWorld() { }
 
    void PhysicsWorld::updateEntities(PhysicsWorldView& view, float dt){
-      const float speed = 1.f; // 1 unit per second
-      for(auto&& [trans] : view){
-         trans.val.position[1] -= speed * dt / 1000;
+      const float g = -9.81; // m/s
+      const float dt_seconds = dt / 1000;
+      for(auto& [rigbody, trans] : view){
+         // update velocity and then position
+         rigbody.val[1] += g * dt_seconds;
+
+         trans.val.position += (rigbody.val*dt_seconds) ;
       }
    }
 } // namespace Core

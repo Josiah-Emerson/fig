@@ -53,15 +53,18 @@ namespace Core{
       Linear::fvec3 rotation_ccw  {0, 0, 0}; // CCW rotation around the world x, y and z axes
       Linear::fvec3 scale         {1, 1, 1}; // Scale of each of the axes
    };
+
    struct TransformTag {};
    struct ColorTag {};
    struct MeshTag {};
    struct MaterialTag {};
+   struct RigidBodyTag {};
 
    using TransformComponent   = Component<Transform, TransformTag>;
    using Color3Component      = Component<Color3, ColorTag>;
    using MeshComponent        = Component<MeshHandle, MeshTag>;
    using MaterialComponent    = Component<MaterialHandle, MaterialTag>;
+   using RigidBodyComponent   = Component<Linear::fvec3, RigidBodyTag>;
 
    template<typename... Components> 
    requires(Concepts::is_instance_of_template_v<Components, Component> && ...)
