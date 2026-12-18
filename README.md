@@ -1,3 +1,31 @@
+CURRENT CURRENT: See the below stuff, but I currently have asset manager ctor makign the globals for mesh and mat,
+ now need to make the collider ctor add these globals and then draw it in the render process to visualize
+NOTE/TODO: On Startup, we will allocate a mesh (rn for jsut cube but could do like sphere) and a material 
+specifically to represent collider outlines. We will then store this a as a global so that we can create 
+the component needed for adding to the registry. THIS IS TERRIBLE AND NEEDS TO CHANGE ONCE WE CONFIRM WE 
+CAN SEE THE BOX. the TODO is titles "CHANGE_ME" and located in the AssetManager ctor
+^ not sure whether the play is to change _collider, add a ctor there, change Collider class, make it a base 
+class with some drawing stuff or what
+
+CURRENT: Working towards collision detection
+    - For now just doing AABB, and then once I can prove that works figure out how to do others.
+        - For example, probably want boxes, spheres, and polygon shapes as colliders, as well as different algorithms
+        like AABB vs SAT, and so on and so forth
+        - Also want to be able to display the wireframe of it. While we can do this easy for boxes by just reusing it, 
+        how can we do it with other shapes? Reusing the same mesh in our graphics impl?
+    - Get renderpass to work better by allowing it to show the entities (i.e. cubes) and points for the vertices,
+    as well as it's hit box using a line view
+        - NOTE: May have to make it more general instead of simply geared towards entities
+        - The hitbox can be based on the geometry of object and can be computed from it's vertices. We can do something 
+        like an entity gets either a quadrilateral type thing or spherical, etc...
+    - Then using this we can implement the collision detection
+    - Group the entities by positioning (can be helpful for other force like stuff)
+    - Then compute
+    - Ultimate goal for something simple: 
+        - A menu with some options for:
+            - Bouncing ball
+            - Two "Planets"
+
 TODO: Look at all of the TODOs here and see if they still are needed even after changes lol 
 
 TODO/NOTE: Currently we aren't sorting on anything for Registry, however, 

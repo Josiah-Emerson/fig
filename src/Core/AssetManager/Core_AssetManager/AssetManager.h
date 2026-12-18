@@ -21,6 +21,13 @@ namespace Core{
       std::size_t idx;
    };
 
+   namespace temp{
+      // TODO: DELETE ME 1
+      inline MeshHandle colliderMesh;
+      // TODO: DELETE ME 2
+      inline MaterialHandle colliderMat;
+   }
+
    class AssetManager{
       public: 
          AssetManager(RenderDevice* rd);

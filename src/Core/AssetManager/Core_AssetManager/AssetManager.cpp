@@ -8,10 +8,17 @@
 #include "Core_UI/UniformVariableWidgetRegistry.h"
 
 namespace Core{
+
+
    AssetManager::AssetManager(RenderDevice* rd)
       : m_device(rd)
    {
-      FIG_ASSERT(m_device, "Invalid render device")
+      FIG_ASSERT(m_device, "Invalid render device");
+      // TODO: CHANGE_ME
+      // Need to delete all "DELETE ME" count: 4 (spread across files)
+      temp::colliderMesh = loadMesh("Resources/Meshes/cube2.obj");
+      temp::colliderMat = loadMaterial("Resources/Materials/Color2.fmat");
+      FIG_LOG_MESSAGE("Defined globals");
    }
 
    MeshHandle AssetManager::loadMesh(const std::string& path){

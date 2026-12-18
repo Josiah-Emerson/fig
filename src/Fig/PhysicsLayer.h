@@ -25,7 +25,8 @@ class PhysicsLayer : public Core::Layer {
          Core::TransformComponent,
          Core::MeshComponent,
          Core::MaterialComponent,
-         Core::RigidBodyComponent>;
+         Core::RigidBodyComponent,
+         Core::ColliderComponent>;
 
       using Registry = Core::SortedRegistry<Core::tempComperand, Core::tempCompare, Pack>;
 

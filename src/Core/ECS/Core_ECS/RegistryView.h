@@ -64,6 +64,10 @@ namespace Core{
          requires((Concepts::is_in_pack<VT, RT...> && ...))
          RegistryView(SortedRegistry<U, C, ComponentPack<RT...>>& reg);
 
+         template<typename U, typename C, typename... RT>
+         requires((Concepts::is_in_pack<VT, RT...> && ...))
+         RegistryView(const SortedRegistry<U, C, ComponentPack<RT...>>& reg);
+
          // SortedRegistry does not match the types for this view (empty view returned)
          template<typename U, typename C, typename... RT>
          RegistryView(SortedRegistry<U, C, ComponentPack<RT...>>& reg);
@@ -80,7 +84,7 @@ namespace Core{
          // returns the index of the pool with the least amount of entities in the registry
          // to be used with visitAt
          template<typename U, typename C>
-         std::size_t smallestPoolIndex(std::tuple<SortedComponentPool<VT, C, U>&...>& pools);
+         std::size_t smallestPoolIndex(const std::tuple<SortedComponentPool<VT, C, U>&...>& pools);
 
          // because we can't do std::get<idx>() on a run-time idx
          // General for more than enough than is needed here
@@ -119,13 +123,36 @@ namespace Core{
 
    template<typename... VT>
    template<typename U, typename C, typename... RT>
+   requires((Concepts::is_in_pack<VT, RT...> && ...))
+   RegistryView<VT...>::RegistryView(const SortedRegistry<U, C, ComponentPack<RT...>>& reg){
+      // Find which pools of type VT has the smallest list of entities
+      using Pools = std::tuple<SortedComponentPool<VT, C, U>&...>;
+      const Pools pools { reg.template getPool<VT>()... };
+
+      std::size_t idx = smallestPoolIndex(pools);
+
+      visitAt(pools, idx, 
+            [&](auto& smallestPool){
+               m_entries.reserve(smallestPool.size());
+               for(EntityID id : smallestPool.getEntityList()){
+                  std::apply(
+                     [&](auto&... pool){
+                        if((pool.contains(id) && ...))
+                           m_entries.emplace_back(std::tuple<VT&...>{ pool.id(id)... });
+                  }, pools);
+               }
+            });
+   }
+
+   template<typename... VT>
+   template<typename U, typename C, typename... RT>
    RegistryView<VT...>::RegistryView(SortedRegistry<U, C, ComponentPack<RT...>>& reg)
       : m_entries { }
    { }
 
    template<typename... VT>
    template<typename U, typename C>
-   std::size_t RegistryView<VT...>::smallestPoolIndex(std::tuple<SortedComponentPool<VT, C, U>&...>& pools){
+   std::size_t RegistryView<VT...>::smallestPoolIndex(const std::tuple<SortedComponentPool<VT, C, U>&...>& pools){
       using Pools = std::tuple<SortedComponentPool<VT, C, U>&...>;
       constexpr std::size_t N = std::tuple_size_v<Pools>;
       std::array<std::size_t, N> poolSizes;

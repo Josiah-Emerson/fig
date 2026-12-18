@@ -14,13 +14,23 @@ PhysicsLayer::PhysicsLayer(Core::RenderDevice* renderDevice, Core::AssetManager&
             static_cast<float>(m_window->getHeight()),
             {0,0,0}}
 {
-   Core::MeshHandle h_mesh = m_assetManager.loadMesh("Resources/Meshes/cube.obj");
+   Core::MeshHandle h_mesh = m_assetManager.loadMesh("Resources/Meshes/cube2.obj");
    Core::MaterialHandle h_mat = m_assetManager.loadMaterial("Resources/Materials/Color.fmat");
    m_currEntity = m_registry.registerNewEntity(Core::tempComperand(),
          Core::TransformComponent {},
          Core::MeshComponent {h_mesh},
          Core::MaterialComponent {h_mat},
-         Core::RigidBodyComponent {} );
+         Core::RigidBodyComponent {}, 
+         Core::ColliderComponent {} );
+   Core::EntityID floor = m_registry.registerNewEntity(Core::tempComperand(),
+         Core::TransformComponent {},
+         Core::MeshComponent {h_mesh},
+         Core::MaterialComponent {h_mat},
+         Core::ColliderComponent {} );
+
+   auto& transform = m_registry.getComponent<Core::TransformComponent>(floor);
+   transform.val.position[1] = -6;
+   transform.val.scale = {7, 0.02, 5};
 }
 
 PhysicsLayer::PhysicsLayer()
@@ -29,13 +39,11 @@ PhysicsLayer::PhysicsLayer()
 
 void PhysicsLayer::onUpdate(float dt) {
    Core::PhysicsWorld world { };
-   Core::PhysicsWorld::PhysicsWorldView view { m_registry };
-   world.updateEntities(view, dt);
+   // world.step(m_registry, dt);
 }
 
 void PhysicsLayer::onRender() {
-   Core::Renderer::RendererView view { m_registry };
-   m_renderer.renderEntities(view, m_camera);
+   m_renderer.renderEntities(m_registry, m_camera);
 
    renderUI();
 }

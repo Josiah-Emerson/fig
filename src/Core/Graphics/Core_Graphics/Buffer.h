@@ -20,7 +20,7 @@ namespace Core{
    typedef Flags<BufferUsage::BufferUsageFlags_> BufferUsageFlags;
 
    enum class MemoryUsage{
-      GPU_ONLY,      // Local to the render device (Fastest GPU access, CPU cannot touch) If the CPU wants to write it their once, it needs to copy it to GPU and have the GPU write it its actual destination
+      GPU_ONLY,      // Local to the render device (Fastest GPU access, CPU cannot touch) If the CPU wants to write it there once, it needs to copy it to GPU and have the GPU write it its actual destination
       CPU_TO_GPU,    // CPU writes, GPU reads
       GPU_TO_CPU,    // GPU writes, CPU reads
    };

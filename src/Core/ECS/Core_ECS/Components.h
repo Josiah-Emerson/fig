@@ -1,9 +1,10 @@
 #pragma once
-#include "Core_AssetManager/AssetManager.h"
+#include "Core_Physics/Collider.h"
+#include "Core_Utils/Log.h"
 #include "Core_Utils/Concepts.h"
 #include "Core_Utils/Linear/Vector.h"
-#include "Core_Utils/Log.h"
 #include "Core_Utils/Types.h"
+#include "Core_AssetManager/AssetManager.h"
 
 namespace Core{
    // TODO/NOTE: THIS IS JUST HERE FOR A TEMPORARY PLACEHOLDER WHILE I DONT WANT TO 
@@ -54,19 +55,37 @@ namespace Core{
       Linear::fvec3 scale         {1, 1, 1}; // Scale of each of the axes
    };
 
+   struct _Collider {
+      _Collider()
+      {
+         // TODO: DELTE ME 3
+         materialHandle = temp::colliderMat;
+         meshHandle = temp::colliderMesh;
+         // TODO: DELTE ME 4
+         FIG_LOG_MESSAGE("Created _Collider");
+      }
+
+      Collider       collider;
+      MaterialHandle materialHandle; // TODO: change this to like hMat or somethign to be consistent
+      MeshHandle     meshHandle; // TODO: Same as above
+   };
+
    struct TransformTag {};
    struct ColorTag {};
+   struct RigidBodyTag {};
    struct MeshTag {};
    struct MaterialTag {};
-   struct RigidBodyTag {};
+   struct ColliderTag {};
 
    using TransformComponent   = Component<Transform, TransformTag>;
    using Color3Component      = Component<Color3, ColorTag>;
+   using RigidBodyComponent   = Component<Linear::fvec3, RigidBodyTag>;
    using MeshComponent        = Component<MeshHandle, MeshTag>;
    using MaterialComponent    = Component<MaterialHandle, MaterialTag>;
-   using RigidBodyComponent   = Component<Linear::fvec3, RigidBodyTag>;
+   using ColliderComponent    = Component<_Collider, ColliderTag>;
 
    template<typename... Components> 
    requires(Concepts::is_instance_of_template_v<Components, Component> && ...)
    struct ComponentPack {};
+
 } // namespace Core

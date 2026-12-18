@@ -23,21 +23,4 @@ namespace Core{
       std::size_t vertexCnt;
       std::size_t elementCnt;
    };
-   /*
-   class Mesh{
-      public:
-         Mesh(BufferHandle vertexBuffer, std::size_t vertexCount);
-
-         void outputLog() const;
-         BufferHandle vertexBuffer() const { return m_vertexBuffer; }
-         std::size_t vertexCount() const { return m_vertexCount; }
-         std::size_t indexCount() const { return m_indexCount; }
-
-      private: 
-         BufferHandle m_vertexBuffer;
-         BufferHandle m_elementBuffer;
-         std::size_t m_vertexCount;
-         std::size_t m_indexCount;
-   };
-   */
 } // namespace Core

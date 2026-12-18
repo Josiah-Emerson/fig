@@ -2,7 +2,6 @@
 #include "Core_Graphics/ShaderPipeline.h"
 #include "Core_Graphics/gl/GLCommandList.h"
 #include "Core_Utils/Log.h"
-#include "UI/Core_UI/UniformVariableWidgets.h"
 #include <GL/gl.h>
 #include <GL/glext.h>
 #include <fstream>

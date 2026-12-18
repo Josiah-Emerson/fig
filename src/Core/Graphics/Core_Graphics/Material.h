@@ -42,4 +42,4 @@ namespace Core{
          std::unordered_map<std::string, ShaderData> m_customUniforms;
    };
 
-};
+} // namespace Core
