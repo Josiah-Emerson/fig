@@ -25,7 +25,7 @@ namespace Core{
       // p is the center of the model in world coordinates
       // d is the direction the model is facing in world coordinates, angles around x, y, and z axes
       // s represents how much to scale the model by
-      template<typename V1, typename V2, typename V3, typename Mat = Concepts::float_promotion_t<V1, /*V2,*/ V3>>
+      template<typename V1, typename V2, typename V3, typename Mat = Concepts::float_promotion_t<V1, V2, V3>>
       requires(Concepts::numeric<V1, V2, V3>)
       Matrix<Mat, 4, 4> modelMatrix(const Vector<V1, 3>& p, const Vector<V2, 3>& d, const Vector<V3, 3>& s);
 
@@ -138,10 +138,10 @@ namespace Core{
          };
 
          Matrix<Mat, 4, 4> S{
-            {s[0], 0, 0, 0},
-            {0, s[1], 0, 0},
-            {0, 0, s[2], 0},
-            {0, 0,   0,  1},
+            {static_cast<Mat>(s[0]), 0, 0, 0},
+            {0, static_cast<Mat>(s[1]), 0, 0},
+            {0, 0, static_cast<Mat>(s[2]), 0},
+            {0, 0, 0, 1},
          };
 
          // TODO: workout on paper for faster calculations 

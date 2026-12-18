@@ -1,4 +1,3 @@
-#pragma once
 #include "OBJParser.h"
 #include "Core_Utils/Log.h"
 #include <algorithm>

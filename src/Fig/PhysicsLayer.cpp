@@ -39,7 +39,7 @@ PhysicsLayer::PhysicsLayer()
 
 void PhysicsLayer::onUpdate(float dt) {
    Core::PhysicsWorld world { };
-   // world.step(m_registry, dt);
+   world.step(m_registry, dt);
 }
 
 void PhysicsLayer::onRender() {

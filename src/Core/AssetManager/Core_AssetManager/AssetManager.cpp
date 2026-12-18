@@ -18,6 +18,9 @@ namespace Core{
       // Need to delete all "DELETE ME" count: 4 (spread across files)
       temp::colliderMesh = loadMesh("Resources/Meshes/cube2.obj");
       temp::colliderMat = loadMaterial("Resources/Materials/Color2.fmat");
+      // TODO/NOTE: Color2.fmat's current vertex shader moves the z value slightly 
+      // so that the collider mesh is visible and not z fighting with any geometry of the 
+      // object. How to work with this properly in the future?
       FIG_LOG_MESSAGE("Defined globals");
    }
 
