@@ -35,7 +35,7 @@ namespace Core{
       CommandList* cmd = m_device->beginCommandList();
       cmd->beginRenderPass(pass);
 
-      for(const auto& [tran, h_mesh, h_mat] : RendererView { reg }){
+      for(const auto& [id, tran, h_mesh, h_mat] : RendererView { reg }){
          M = Linear::modelMatrix(tran.val.position, tran.val.rotation_ccw, tran.val.scale);
          MVP = P * V * M;
          MVP_T = MVP.transpose();
@@ -62,12 +62,16 @@ namespace Core{
       }
       cmd->endRenderPass();
 
-      RenderPassDesc colliderPass { };
-      colliderPass.colorLoadOp   = LoadOp::KEEP;
-      colliderPass.drawPrim      = DrawPrimitive::LINE;
+      RenderPassDesc colliderPass { 
+         .colorLoadOp   = LoadOp::KEEP,
+         .colorStoreOp  = StoreOp::NO_STORE,
+         .depthLoadOp   = LoadOp::KEEP,
+         .depthStoreOp  = StoreOp::NO_STORE,
+         .drawPrim      = DrawPrimitive::LINE,
+      };
       cmd->beginRenderPass(colliderPass);
 
-      for(const auto& [tran, coll] : RegistryView<TransformComponent, ColliderComponent> { reg }){
+      for(const auto& [id, tran, coll] : RegistryView<TransformComponent, ColliderComponent> { reg }){
          M = Linear::modelMatrix(tran.val.position, tran.val.rotation_ccw, tran.val.scale);
          MVP = P * V * M;
          MVP_T = MVP.transpose();

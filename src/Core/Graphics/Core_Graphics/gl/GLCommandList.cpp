@@ -53,6 +53,9 @@ namespace Core{
    void GLCommandList::endRenderPass(){
       static bool w { true };
       if(w){
+         // TODO: When implementing this, see if any code which uses NO_STORE needs to be changed. For 
+         // example, if the code assumes NO_STORE draws it still but doesn't save it somewhere, however,
+         // it instead doesn't draw it, then there is an issue/mismatch in expectations
          FIG_LOG_LOW_WARNING("Not yet imlemented optimizatioins if StoreOp::NO_STORE is set for render pass")
          w = false;
       }

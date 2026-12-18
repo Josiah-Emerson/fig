@@ -20,7 +20,7 @@ namespace Core{
       const float DT_SECONDS = dt / 1000;
       const float G_DT = G * DT_SECONDS;
 
-      for(auto& [ rb, transform ] : RegistryView<RigidBodyComponent, TransformComponent> {reg}){
+      for(auto& [id, rb, transform ] : RegistryView<RigidBodyComponent, TransformComponent> {reg}){
          rb.val[1] += G_DT;
          transform.val.position += rb.val * DT_SECONDS;
       }

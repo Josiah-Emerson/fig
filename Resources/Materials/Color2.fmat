@@ -1,2 +1,2 @@
 Frag Fragment2.fs
-Vert Vertex.vs
+Vert ColliderVertex.vs

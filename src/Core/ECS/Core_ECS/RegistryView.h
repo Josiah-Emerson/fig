@@ -9,6 +9,7 @@
 #include <type_traits>
 
 // A way to obtain a view into a SortedRegistry
+// Returns the EntityID and the pack of components requested
 // NOTE: This can cost a decent amount of memory because it stores a tuple of references to all elements 
 // per entity. Likely saves on time though (not sure if constructing these refs are expensive) compared to 
 // previous approach of just storing entity IDs that match the view conditions and then use a callback to 
@@ -19,9 +20,9 @@
 namespace Core{
    template<typename... VT>
    struct RegistryViewReferenceProxy{
-      std::tuple<VT&...> refs;
+      std::tuple<EntityID, VT&...> refs;
 
-      explicit RegistryViewReferenceProxy(std::tuple<VT&...> r) 
+      explicit RegistryViewReferenceProxy(std::tuple<EntityID, VT&...> r) 
          : refs{ r } 
       { }
 
@@ -41,13 +42,14 @@ namespace Core{
 } // namespace Core
 
 namespace std{
+   // NOTE: + 1 to account for EntityID at the beginning of tuple
    template<typename... VT>
-   struct tuple_size<Core::RegistryViewReferenceProxy<VT...>> : std::integral_constant<std::size_t, sizeof...(VT)> 
+   struct tuple_size<Core::RegistryViewReferenceProxy<VT...>> : std::integral_constant<std::size_t, sizeof...(VT) + 1> 
    { };
 
    template<std::size_t I, typename... VT>
    struct tuple_element<I, Core::RegistryViewReferenceProxy<VT...>>{
-      using type = std::tuple_element_t<I, std::tuple<VT...>>; // VT mot VT&
+      using type = std::tuple_element_t<I, std::tuple<Core::EntityID, VT...>>; // VT mot VT&
    };
 
 } // namespace std
@@ -115,7 +117,9 @@ namespace Core{
                   std::apply(
                      [&](auto&... pool){
                         if((pool.contains(id) && ...))
-                           m_entries.emplace_back(std::tuple<VT&...>{ pool.id(id)... });
+                           m_entries.emplace_back(std::tuple_cat(
+                                    std::make_tuple(id), 
+                                    std::tuple<VT&...> { pool.id(id)... }));
                   }, pools);
                }
             });
@@ -138,7 +142,8 @@ namespace Core{
                   std::apply(
                      [&](auto&... pool){
                         if((pool.contains(id) && ...))
-                           m_entries.emplace_back(std::tuple<VT&...>{ pool.id(id)... });
+                           m_entries.emplace_back(std::tuple<EntityID, VT&...>{ id, pool.id(id)... });
+                           // m_entries.emplace_back(id, std::tuple<VT&...>{ pool.id(id)... });
                   }, pools);
                }
             });
