@@ -1,3 +1,8 @@
+# Repository Clone
+```
+git clone --recurse-submodules git@github.com:Josiah-Emerson/fig.git
+```
+# TODOs
 TODO: Move imgui folder (and any other externals into externals folder)
 
 
