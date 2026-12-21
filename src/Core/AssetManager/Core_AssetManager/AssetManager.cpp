@@ -6,6 +6,7 @@
 #include "Core_Utils/Log.h"
 #include "MeshLoader.h"
 #include "Core_UI/UniformVariableWidgetRegistry.h"
+#include <algorithm>
 
 namespace Core{
 
@@ -128,6 +129,33 @@ namespace Core{
       }
 
       m_materials.emplace_back(hShaderPipeline, uDescs);
+      return MaterialHandle { m_materials.size() - 1 };
+   }
+
+   MaterialHandle AssetManager::duplicateMaterial(MaterialHandle hMat){
+      // TODO: bounds check; What do return/assert if hMat doesn't exist?
+      // Right now I am choosing to just ASSERT out, but we do need to decide what to do, 
+      // and update along with the other TODOs for bounds checks here
+      FIG_ASSERT(m_materials.size() > hMat.idx, "Invalid hMat");
+
+      Material& mat = getMaterial(hMat);
+      ShaderPipelineHandle hPipeline = mat.getShaderPipelineHandle();
+
+      // build uniforms
+      const std::vector<Material::UniformMetadata>& uniformMetadata = mat.getUniformMetadata();
+      std::vector<Material::UniformDescription> uniformDescs;
+      uniformDescs.reserve(uniformMetadata.size());
+
+      for(const auto& uniform : uniformMetadata){
+         uniformDescs.emplace_back(
+            uniform.name,
+            mat.getVariable(uniform.name),
+            uniform.widgets,
+            uniform.labels
+         );
+      }
+
+      m_materials.emplace_back(hPipeline, uniformDescs);
       return MaterialHandle { m_materials.size() - 1 };
    }
 

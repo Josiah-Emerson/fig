@@ -37,6 +37,8 @@ namespace Core{
 
          MaterialHandle loadMaterial(const std::string& path);
          MaterialHandle loadMaterial(const char* path);
+         // Returns a handle to a separate material with the same render pipeline
+         MaterialHandle duplicateMaterial(MaterialHandle hMat);
 
          const Mesh& getMesh(MeshHandle hMesh) const;
          Mesh& getMesh(MeshHandle hMesh);

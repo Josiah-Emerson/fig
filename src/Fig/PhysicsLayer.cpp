@@ -25,7 +25,7 @@ PhysicsLayer::PhysicsLayer(Core::RenderDevice* renderDevice, Core::AssetManager&
    Core::EntityID floor = m_registry.registerNewEntity(Core::tempComperand(),
          Core::TransformComponent {},
          Core::MeshComponent {h_mesh},
-         Core::MaterialComponent {h_mat},
+         Core::MaterialComponent {m_assetManager.duplicateMaterial(h_mat)},
          Core::ColliderComponent {} );
 
    auto& transform = m_registry.getComponent<Core::TransformComponent>(floor);

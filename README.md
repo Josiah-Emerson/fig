@@ -1,5 +1,5 @@
-CURRENT CURRENT: See the below stuff, but I currently have asset manager ctor makign the globals for mesh and mat,
- now need to make the collider ctor add these globals and then draw it in the render process to visualize
+CURRENT CURRENT: See the below stuff, but I currently have asset manager ctor making the globals for mesh and mat, 
+now need to make the collider ctor add these globals and then draw it in the render process to visualize
 NOTE/TODO: On Startup, we will allocate a mesh (rn for jsut cube but could do like sphere) and a material 
 specifically to represent collider outlines. We will then store this a as a global so that we can create 
 the component needed for adding to the registry. THIS IS TERRIBLE AND NEEDS TO CHANGE ONCE WE CONFIRM WE 
