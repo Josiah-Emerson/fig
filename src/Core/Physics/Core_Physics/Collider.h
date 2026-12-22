@@ -1,16 +1,24 @@
 #pragma once
-#include "Core_Utils/Linear/Vector.h"
 
 namespace Core{
-   struct Collider{
-      // TODO: This is just to get something up and running!
-      Collider();
+   enum class ColliderType{
+      CUBE,
+   };
 
-      // NOTE/TODO: For now, these vertices are in model space relative to the center of the entity
-      // min: x, y, z
-      // max: x, y, z
-      Linear::fvec3 mins;
-      Linear::fvec3 maxes;
+   class Collider{
+      public:
+         Collider();
+         virtual ~Collider() { }
+
+         virtual ColliderType getType() const = 0;
+   };
+
+
+   class CubeCollider : public Collider{
+      public:
+         CubeCollider() { }
+
+         ColliderType getType() const override { return ColliderType::CUBE; }
    };
 } // namespace Core
 

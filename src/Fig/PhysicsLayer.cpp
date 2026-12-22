@@ -3,6 +3,7 @@
 #include "Core_ECS/Components.h"
 #include "Core_UI/Gui.h"
 #include "Physics/Core_Physics/PhysicsWorld.h"
+#include <string>
 
 PhysicsLayer::PhysicsLayer(Core::RenderDevice* renderDevice, Core::AssetManager& assetManager)
    : m_registry { 2 }
@@ -16,19 +17,19 @@ PhysicsLayer::PhysicsLayer(Core::RenderDevice* renderDevice, Core::AssetManager&
 {
    Core::MeshHandle h_mesh = m_assetManager.loadMesh("Resources/Meshes/cube2.obj");
    Core::MaterialHandle h_mat = m_assetManager.loadMaterial("Resources/Materials/Color.fmat");
-   m_currEntity = m_registry.registerNewEntity(Core::tempComperand(),
+   m_dynamicEntity = m_registry.registerNewEntity(Core::tempComperand(),
          Core::TransformComponent {},
          Core::MeshComponent {h_mesh},
          Core::MaterialComponent {h_mat},
          Core::RigidBodyComponent {}, 
-         Core::ColliderComponent {} );
-   Core::EntityID floor = m_registry.registerNewEntity(Core::tempComperand(),
+         Core::ColliderComponent {m_assetManager} );
+   m_staticEntity = m_registry.registerNewEntity(Core::tempComperand(),
          Core::TransformComponent {},
          Core::MeshComponent {h_mesh},
          Core::MaterialComponent {m_assetManager.duplicateMaterial(h_mat)},
-         Core::ColliderComponent {} );
+         Core::ColliderComponent {m_assetManager} );
 
-   auto& transform = m_registry.getComponent<Core::TransformComponent>(floor);
+   auto& transform = m_registry.getComponent<Core::TransformComponent>(m_staticEntity);
    transform.val.position[1] = -6;
    transform.val.scale = {7, 0.02, 5};
 }
@@ -62,56 +63,16 @@ void PhysicsLayer::renderUI(){
       // TODO: What about the material? That is decently confusing and could 
       // benefit from that
 
-      if(auto transformGroup = window.group("Transform Settings", true)){
-         Core::TransformComponent transform = m_registry.getComponent<Core::TransformComponent>(m_currEntity);
-         bool changed = false;
-
-         if(auto positionGroup = transformGroup.group("Position", true)){
-            if(positionGroup.slider({"x", "y", "z"}, transform.val.position))
-               changed = true;
-         }
-
-         if(auto rotationGroup = transformGroup.group("Rotation")){
-            if(rotationGroup.slider({"x", "y", "z"}, transform.val.rotation_ccw))
-               changed = true;
-         }
-
-         if(auto scaleGroup = transformGroup.group("scale")){
-            if(scaleGroup.slider({"x", "y", "z"}, transform.val.scale))
-               changed = true;
-         }
-
-         if(changed)
-            m_registry.updateComponent(m_currEntity, std::move(transform));
+      if(auto g = window.group(("Entity: " + std::to_string(m_dynamicEntity)).c_str())){
+         entityUI(m_dynamicEntity, g);
       }
-   
-      if(auto materialGroup = window.group("Material Settings")){
-         Core::Material& mat = m_assetManager.getMaterial(m_registry.getComponent<Core::MaterialComponent>(m_currEntity));
-         const auto& metadata = mat.getUniformMetadata();
-         for(const Core::Material::UniformMetadata& uniform : metadata){
-            bool changed { false };
-            Core::ShaderData var = mat.getVariable(uniform.name);
-            void* ptr = std::visit(Core::ShaderVisitors::GetVoidPtr {var}, var);
-
-            std::byte* base = static_cast<std::byte*>(ptr);
-            std::size_t offset { 0 };
-
-            for(std::size_t i { 0 }; i < uniform.widgets.size(); ++i){
-               if(uniform.widgets[i]->draw(materialGroup, uniform.labels[i], base + offset, i))
-                  changed = true;
-
-               offset += static_cast<std::size_t>(uniform.widgets[i]->primitiveCount()) * uniform.widgets[i]->primitiveSize();
-            }
-
-            if(changed){
-               mat.setVariable(uniform.name, var);
-            }
-         }
+      if(auto g = window.group(("Entity: " + std::to_string(m_staticEntity)).c_str())){
+         entityUI(m_staticEntity, g);
       }
 
       if(window.button("Reset")){
-         Core::TransformComponent& transform = m_registry.getComponent<Core::TransformComponent>(m_currEntity);
-         Core::RigidBodyComponent& rigidBody = m_registry.getComponent<Core::RigidBodyComponent>(m_currEntity);
+         Core::TransformComponent& transform = m_registry.getComponent<Core::TransformComponent>(m_dynamicEntity);
+         Core::RigidBodyComponent& rigidBody = m_registry.getComponent<Core::RigidBodyComponent>(m_dynamicEntity);
 
          transform.val.position = { 0, 0, 0 };
          rigidBody.val = { 0, 0, 0 };
@@ -119,4 +80,54 @@ void PhysicsLayer::renderUI(){
    }
 
    m_gui.render();
+}
+
+void PhysicsLayer::entityUI(Core::EntityID entity, Core::Gui::Widgets& w){
+   if(auto transformGroup = w.group("Transform Settings", true)){
+      Core::TransformComponent transform = m_registry.getComponent<Core::TransformComponent>(entity);
+      bool changed = false;
+
+      if(auto positionGroup = transformGroup.group("Position", true)){
+         if(positionGroup.slider({"x", "y", "z"}, transform.val.position))
+            changed = true;
+      }
+
+      if(auto rotationGroup = transformGroup.group("Rotation")){
+         if(rotationGroup.slider({"x", "y", "z"}, transform.val.rotation_ccw))
+            changed = true;
+      }
+
+      if(auto scaleGroup = transformGroup.group("scale")){
+         if(scaleGroup.slider({"x", "y", "z"}, transform.val.scale))
+            changed = true;
+      }
+
+      if(changed)
+         m_registry.updateComponent(entity, std::move(transform));
+   }
+
+   if(auto materialGroup = w.group("Material Settings")){
+      Core::Material& mat = m_assetManager.getMaterial(m_registry.getComponent<Core::MaterialComponent>(entity));
+      const auto& metadata = mat.getUniformMetadata();
+      for(const Core::Material::UniformMetadata& uniform : metadata){
+         bool changed { false };
+         Core::ShaderData var = mat.getVariable(uniform.name);
+         void* ptr = std::visit(Core::ShaderVisitors::GetVoidPtr {var}, var);
+
+         std::byte* base = static_cast<std::byte*>(ptr);
+         std::size_t offset { 0 };
+
+         for(std::size_t i { 0 }; i < uniform.widgets.size(); ++i){
+            if(uniform.widgets[i]->draw(materialGroup, uniform.labels[i], base + offset, i))
+               changed = true;
+
+            offset += static_cast<std::size_t>(uniform.widgets[i]->primitiveCount()) * uniform.widgets[i]->primitiveSize();
+         }
+
+         if(changed){
+            mat.setVariable(uniform.name, var);
+         }
+      }
+   }
+
 }

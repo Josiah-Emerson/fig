@@ -1,4 +1,6 @@
 #include "AssetManager.h"
+#include "Core_AssetManager/InternalAssets.h"
+#include "Core_AssetManager/InternalReader.h"
 #include "Core_AssetManager/UVarDescriptionLoader.h"
 #include "Core_Graphics/Material.h"
 #include "Core_Graphics/ShaderData.h"
@@ -6,30 +8,35 @@
 #include "Core_Utils/Log.h"
 #include "MeshLoader.h"
 #include "Core_UI/UniformVariableWidgetRegistry.h"
-#include <algorithm>
+#include <filesystem>
+#include <string>
 
 namespace Core{
-
-
    AssetManager::AssetManager(RenderDevice* rd)
       : m_device(rd)
    {
-      FIG_ASSERT(m_device, "Invalid render device");
-      // TODO: CHANGE_ME
-      // Need to delete all "DELETE ME" count: 4 (spread across files)
-      temp::colliderMesh = loadMesh("Resources/Meshes/cube2.obj");
-      temp::colliderMat = loadMaterial("Resources/Materials/Color2.fmat");
+      FIG_ASSERT(m_device, "Error during AssetManager start up: Invalid render device");
+      bool internals = loadInternals();
+      // TODO: For now internals just loads the shaders used in 
+      // a material in the internals/materials folder. Do we want 
+      // to automatically load each one up?
+      FIG_ASSERT(internals, "Error during AssetManager start up: Could not load internals");
+
       // TODO/NOTE: Color2.fmat's current vertex shader moves the z value slightly 
       // so that the collider mesh is visible and not z fighting with any geometry of the 
       // object. How to work with this properly in the future?
-      FIG_LOG_MESSAGE("Defined globals");
    }
 
-   MeshHandle AssetManager::loadMesh(const std::string& path){
-      return loadMesh(path.c_str());
+   // intenal is a default var
+   MeshHandle AssetManager::loadMesh(const std::string& path, bool internal){
+      return loadMesh(path.c_str(), internal);
    }
 
-   MeshHandle AssetManager::loadMesh(const char* path){
+   // intenal is a default var
+   MeshHandle AssetManager::loadMesh(const char* path, bool internal){
+      // TODO: For now I don't think Mesh and Materials are handled the same?
+      // It kind of seems like internal doesn't affect it at all, since this 
+      // would be just a direct path to the mesh whereas mats provide the shaders
       std::filesystem::path p { path };
       auto it = m_meshCache.find(p);
 
@@ -48,11 +55,23 @@ namespace Core{
       return hMesh;
    }
 
-   MaterialHandle AssetManager::loadMaterial(const std::string& path){
-      return loadMaterial(path.c_str());
+   MeshHandle AssetManager::loadMeshFromInternalName(const std::string& name){
+      return loadMeshFromInternalName(name.c_str());
+   }
+   MeshHandle AssetManager::loadMeshFromInternalName(const char* name){
+      auto it = m_internalAssetsCache.find(InternalAssetProxy{AssetCategory::MESH, name});
+      FIG_ASSERT(it != m_internalAssetsCache.end(), ("Could not find mesh with name: " + std::string(name)).c_str());
+
+      return it->hAsset.hMesh;
    }
 
-   MaterialHandle AssetManager::loadMaterial(const char* path){
+   // intenal is a default var
+   MaterialHandle AssetManager::loadMaterial(const std::string& path, bool internal){
+      return loadMaterial(path.c_str(), internal);
+   }
+
+   // intenal is a default var
+   MaterialHandle AssetManager::loadMaterial(const char* path, bool internal){
       std::filesystem::path p { path };
       auto it = m_materialCache.find(p);
       if(it != m_materialCache.end()){
@@ -62,6 +81,10 @@ namespace Core{
       FMATReader fmatReader {};
       FMATReader::FMATObject tmpFmat = fmatReader.read(p);
       std::filesystem::path pathPrepend { "./Resources/Shaders/" };
+      if(internal){
+         pathPrepend = "./Resources/internal/shaders";
+      }
+
       FMATReader::FMATObject fmat = {
          .vsPath = pathPrepend / tmpFmat.vsPath,
          .fsPath = pathPrepend / tmpFmat.fsPath,
@@ -130,6 +153,16 @@ namespace Core{
 
       m_materials.emplace_back(hShaderPipeline, uDescs);
       return MaterialHandle { m_materials.size() - 1 };
+   }
+
+   MaterialHandle AssetManager::loadMaterialFromInternalName(const std::string& name){
+      return loadMaterialFromInternalName(name.c_str());
+   }
+   MaterialHandle AssetManager::loadMaterialFromInternalName(const char* name){
+      auto it = m_internalAssetsCache.find(InternalAssetProxy{AssetCategory::MATERIAL, name});
+      FIG_ASSERT(it != m_internalAssetsCache.end(), ("Could not find material with name: " + std::string(name)).c_str());
+
+      return it->hAsset.hMat;
    }
 
    MaterialHandle AssetManager::duplicateMaterial(MaterialHandle hMat){
@@ -274,5 +307,113 @@ namespace Core{
       }
 
       return std::move(ret);
+   }
+
+   bool AssetManager::loadInternals(){
+      const std::filesystem::path INTERNAL_PATH { "./Resources/internal/assets.txt" };
+      // TODO: think about how to define what meshes we need? Should it load all
+      // meshes in the internals/meshes? How do we know which one is associated
+      // with which type? Something like MeshGenerics enum with CUBE and SPHERE
+      // and so on? How to know which mesh should go with a generic?
+      InternalReader reader {};
+      std::vector<InternalReader::InternalAssetObject>& assets = reader.read(INTERNAL_PATH);
+
+      for(const InternalReader::InternalAssetObject& asset : assets){
+         if(!validateInternalAssetObject(asset)) return false;
+         m_internalAssetsCache.emplace(
+            asset.name,
+            asset.category,
+            createAsset(asset)
+         );
+      }
+
+      // TODO: Integrate with some list of mandatory defaults we need to function
+      // for example cube.obj and collider
+      // for now, just use below:
+      if(auto it = m_internalAssetsCache
+            .find(InternalAssetProxy{AssetCategory::MESH, "Cube"}); 
+            it == m_internalAssetsCache.end()){
+         FIG_LOG_HIGH_WARNING("Could not find cube mesh");
+         return false;
+      }
+
+      if(auto it = m_internalAssetsCache
+            .find(InternalAssetProxy{AssetCategory::MATERIAL, "Collider outline"}); 
+            it == m_internalAssetsCache.end()){
+         FIG_LOG_HIGH_WARNING("Could not find collider outline material");
+         return false;
+      }
+
+      return true;
+   }
+
+   bool AssetManager::validateInternalAssetObject(const InternalReader::InternalAssetObject& obj){
+      // TODO: better centralized place for these prepends. For example, this prepend 
+      // is at least in a few different places. Furthermore it would be good to be able to 
+      // control this from the compilation place or in some settings menu
+      const std::filesystem::path p = "./Resources/internal/" + obj.path.string();
+      if(!std::filesystem::exists(p)){
+         FIG_LOG_HIGH_WARNING(("Could not find file: " + p.string()).c_str());
+         return false;
+      }
+
+      InternalAssetProxy assetProxy { obj.category, obj.name };
+      auto it = m_internalAssetsCache.find(assetProxy);
+      if(it != m_internalAssetsCache.end()){
+         FIG_LOG_HIGH_WARNING(("Duplicate asset for: " + obj.name).c_str());
+         return false;
+      }
+
+      // TODO: Better way for communicating and checking supported types
+      // See TODOs in MeshLoader.cpp 
+      switch(obj.category){
+         case(AssetCategory::MESH):
+            {
+               if(p.extension().string() != ".obj"){
+                  FIG_LOG_HIGH_WARNING(("The file extension " + p.extension().string() + " is not supported for meshes.").c_str());
+                  return false;
+               }
+               break;
+            }
+         case(AssetCategory::MATERIAL):
+            {
+               if(p.extension().string() != ".fmat"){
+                  FIG_LOG_HIGH_WARNING(("The file extension " + p.extension().string() + " is not supported for meshes.").c_str());
+                  return false;
+               }
+               break;
+            }
+         case(AssetCategory::UNKNOWN):
+            FIG_LOG_HIGH_WARNING("Unknown AssetCategory encountered");
+            return false;
+         default:
+            FIG_UNREACHABLE("Unhandled AssetCategory in switch statement.");
+      }
+
+      return true;
+   }
+
+   AssetHandle AssetManager::createAsset(const InternalReader::InternalAssetObject& obj){
+      // TODO: There is another TODO around here somewhere about 
+      // a better way to save these prepend
+      const std::string& path = "./Resources/internal/" + obj.path.string();
+      AssetHandle handle;
+      switch(obj.category){
+         case(AssetCategory::MESH):
+            handle.hMesh = loadMesh(path, true);
+            FIG_LOG_MESSAGE(("Created mesh asset '" + obj.name + "'").c_str());
+            break;
+         case(AssetCategory::MATERIAL):
+            handle.hMat = loadMaterial(path, true);
+            FIG_LOG_MESSAGE(("Created material asset '" + obj.name + "'").c_str());
+            break;
+         case(AssetCategory::UNKNOWN):
+            FIG_UNREACHABLE("Unknown asset type encountered");
+            break;
+         default:
+            FIG_UNREACHABLE("Unhandled asset type");
+      }
+
+      return handle;
    }
 } // namespace Core

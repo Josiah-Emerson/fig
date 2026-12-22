@@ -1,5 +1,10 @@
-CURRENT CURRENT: See the below stuff, but I currently have asset manager ctor making the globals for mesh and mat, 
-now need to make the collider ctor add these globals and then draw it in the render process to visualize
+BIGGEST TODO: Right now we purposely have a memory leak in creating _Collider because we do not have a 
+destructor to delete the collider on expiration. The reason for this is beause a destructor means it is 
+not triv copyable & std layout and thus cannot be a part of a Component. Moving forward need to either: 
+make _Collider non owning of the collider pointer. If we do this, we need to make sure that this lifetime
+makes sense. i.e., there should be no way to dereference this pointer if it has already been freed somewhere
+else. Otherwise we can do soem different approach to this
+
 NOTE/TODO: On Startup, we will allocate a mesh (rn for jsut cube but could do like sphere) and a material 
 specifically to represent collider outlines. We will then store this a as a global so that we can create 
 the component needed for adding to the registry. THIS IS TERRIBLE AND NEEDS TO CHANGE ONCE WE CONFIRM WE 
@@ -25,6 +30,10 @@ CURRENT: Working towards collision detection
         - A menu with some options for:
             - Bouncing ball
             - Two "Planets"
+
+TODO/HELPFUL: I think we could also do a general iterator through an entire registry so it goes through each entity there
+and then you can do stuff based on each entity. For example, this could be helpful in the GUI. You iterate through every 
+entity and have options based on all of the components attached
 
 TODO: Look at all of the TODOs here and see if they still are needed even after changes lol 
 
@@ -81,6 +90,9 @@ ANSWER:
       - Maybe like a static assert and then the RenderDevice (or whatever needs it) can tell you what 
       types it needs to contain. How to do the stuff with validating GraphicsComperands though? TBD
 
+ASSETMANAGER TODO(s):
+  - For defaults/internals we load, what if we make a duplicate? For example, we have a collider material, 
+  and then we make a duplicate of that material. How do we track this?
 GRAPHICS TODO(s) LEFT:
   - ISSUE: Certain angles of the cube has faces that disappear
   - Add a way to translate our uniform blocks to std140. Right now it doesn't matter as 
@@ -90,7 +102,6 @@ GRAPHICS TODO(s) LEFT:
   - Better way to track buffer handles. What happens if we delete a buffer?
 
 ECS TODO(s): 
-  - Wrote a simple ForwardIterator for SortedComponentPool. Do we want one for SortedRegistry?
   - Update current tests (all broken) for the registry/pool, and add some for the iterator, and 
   registry view
   - Update anything that iterates through SortedComponentPool to use the iterator 

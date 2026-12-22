@@ -9,6 +9,7 @@ add_library("Core::${dir}" ALIAS ${target})
 target_sources(${target} PRIVATE
    ${target}/AssetManager.cpp
    ${target}/FMATReader.cpp
+   ${target}/InternalReader.cpp
    ${target}/MeshLoader.cpp
    ${target}/UVarDescriptionLoader.cpp
    ${target}/MeshFormats/OBJLoader.cpp

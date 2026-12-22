@@ -20,6 +20,7 @@ class PhysicsLayer : public Core::Layer {
       void onRender() override;
    private:
       void renderUI();
+      void entityUI(Core::EntityID entity, Core::Gui::Widgets& w);
 
       using Pack = Core::ComponentPack<
          Core::TransformComponent,
@@ -35,5 +36,6 @@ class PhysicsLayer : public Core::Layer {
       Core::AssetManager& m_assetManager;
       Core::Renderer m_renderer;
       Core::Camera m_camera;
-      Core::EntityID m_currEntity {};
+      Core::EntityID m_dynamicEntity {};
+      Core::EntityID m_staticEntity {};
 };

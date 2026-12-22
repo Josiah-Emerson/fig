@@ -1,0 +1,2 @@
+Collider outline,MATERIAL,materials/Collider.fmat
+Cube,MESH,meshes/cube.obj
