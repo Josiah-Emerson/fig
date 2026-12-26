@@ -401,11 +401,9 @@ namespace Core{
       switch(obj.category){
          case(AssetCategory::MESH):
             handle.hMesh = loadMesh(path, true);
-            FIG_LOG_MESSAGE(("Created mesh asset '" + obj.name + "'").c_str());
             break;
          case(AssetCategory::MATERIAL):
             handle.hMat = loadMaterial(path, true);
-            FIG_LOG_MESSAGE(("Created material asset '" + obj.name + "'").c_str());
             break;
          case(AssetCategory::UNKNOWN):
             FIG_UNREACHABLE("Unknown asset type encountered");

@@ -1,16 +1,8 @@
-BIGGEST TODO: Right now we purposely have a memory leak in creating _Collider because we do not have a 
-destructor to delete the collider on expiration. The reason for this is beause a destructor means it is 
-not triv copyable & std layout and thus cannot be a part of a Component. Moving forward need to either: 
-make _Collider non owning of the collider pointer. If we do this, we need to make sure that this lifetime
-makes sense. i.e., there should be no way to dereference this pointer if it has already been freed somewhere
-else. Otherwise we can do soem different approach to this
-
-NOTE/TODO: On Startup, we will allocate a mesh (rn for jsut cube but could do like sphere) and a material 
-specifically to represent collider outlines. We will then store this a as a global so that we can create 
-the component needed for adding to the registry. THIS IS TERRIBLE AND NEEDS TO CHANGE ONCE WE CONFIRM WE 
-CAN SEE THE BOX. the TODO is titles "CHANGE_ME" and located in the AssetManager ctor
-^ not sure whether the play is to change _collider, add a ctor there, change Collider class, make it a base 
-class with some drawing stuff or what
+CURRENT CURRENT: Okay so what is broken right now is when we are trying to update 
+the collider cube. Look at desmos, but it appears that the output is not adjusted to
+where it needs to be based on the xyz position of the entity. It seems to be centered
+at 0,0,0 regardless. Not sure if this is because of improper use of modelMatrix function,
+or a bad implementation of it. Kind of leaning towards the prior.
 
 CURRENT: Working towards collision detection
     - For now just doing AABB, and then once I can prove that works figure out how to do others.

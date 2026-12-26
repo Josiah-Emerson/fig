@@ -57,24 +57,13 @@ namespace Core{
 
    struct _Collider {
       _Collider(AssetManager& assetManager)
+         : collider { Collider::make(CubeCollider{})}
       {
-         // TODO: Will need to change this up a bit,
-         // but for now is fine since we only have 1 type, 
-         // and are trying to test the asset manager
-         collider = new CubeCollider;
-
          materialHandle = assetManager.loadMaterialFromInternalName("Collider outline");
          meshHandle = assetManager.loadMeshFromInternalName("Cube");
       }
-      // TODO: MEMORY LEAKKKK
-      /*
-      ~_Collider(){
-         delete collider;
-      }
-      */
 
-      // TODO: when we figure out the owning scheme better, we may want something other than raw pointer
-      Collider*       collider; 
+      Collider       collider;
       MaterialHandle materialHandle; // TODO: change this to like hMat or somethign to be consistent
       MeshHandle     meshHandle; // TODO: Same as above
    };

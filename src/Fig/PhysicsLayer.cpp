@@ -17,6 +17,7 @@ PhysicsLayer::PhysicsLayer(Core::RenderDevice* renderDevice, Core::AssetManager&
 {
    Core::MeshHandle h_mesh = m_assetManager.loadMesh("Resources/Meshes/cube2.obj");
    Core::MaterialHandle h_mat = m_assetManager.loadMaterial("Resources/Materials/Color.fmat");
+
    m_dynamicEntity = m_registry.registerNewEntity(Core::tempComperand(),
          Core::TransformComponent {},
          Core::MeshComponent {h_mesh},
